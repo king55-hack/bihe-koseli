@@ -212,10 +212,10 @@ export function Uploader() {
             <input
               id="guest-name" type="text" autoComplete="name" maxLength={LIMITS.maxNameLength}
               value={name} onChange={(e) => setName(e.target.value)}
-              placeholder="जस्तै: राजिव दाइ / e.g. Rajib Dai"
+              placeholder="जस्तै: राजिव दाइ"
               className="h-16 w-full rounded-2xl border-2 border-gold bg-white px-4 text-[1.1rem] placeholder:text-[#6b6b6b] focus:border-[3px] focus:border-crimson focus:outline-none"
             />
-            <p className="mt-2 text-sm text-[#444]">नाम लेख्नु जरुरी छैन। Name is optional.</p>
+            <p className="mt-2 text-sm text-[#444]">नाम लेख्नु जरुरी छैन। Name is optional (e.g. Rajib Dai).</p>
           </section>
 
           {/* Step 2 */}

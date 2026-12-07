@@ -5,9 +5,9 @@ import { Uploader } from "@/components/Uploader";
 
 export default function Home() {
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[430px] bg-cream pb-10">
+    <div className="mx-auto min-h-dvh w-full max-w-[430px] bg-cream pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       {PORTFOLIO_MODE && (
-        <div role="status" className="sticky top-0 z-50 bg-ink px-3 py-2 text-center text-[0.8rem] font-semibold text-gold">
+        <div role="status" className="sticky top-0 z-50 bg-ink px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-center text-[0.8rem] font-semibold text-gold">
           ✨ {APP.nameEn} • Portfolio Demo Mode
         </div>
       )}

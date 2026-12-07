@@ -23,7 +23,7 @@ function Section({ ne, en, children }: { ne: string; en: string; children: React
 export default function Privacy() {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
-    <div className="mx-auto min-h-screen max-w-[640px] bg-cream pb-12">
+    <div className="mx-auto min-h-dvh max-w-[640px] bg-cream pb-12">
       <div className="garland" aria-hidden="true" />
       <header className="bg-crimson px-5 py-5 text-white">
         <p className="text-sm text-gold">{APP.nameEn} ({APP.nameNe})</p>
