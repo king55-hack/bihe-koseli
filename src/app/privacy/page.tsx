@@ -67,6 +67,11 @@ export default function Privacy() {
           </p>
         </Section>
 
+        <Section ne="तपाईंको फोनमा सुरक्षित" en="Saved on your phone">
+          <p lang="en">If you pick photos but leave before tapping Send, the (already shrunk) photos are kept <b>only inside your own phone&apos;s browser</b> for 24 hours so you can finish later. They are never sent anywhere until you tap Send, and they are deleted after sending, when you remove them, or after 24 hours.</p>
+          <p lang="ne">Send नथिची निस्कनुभयो भने फोटो २४ घण्टासम्म तपाईंकै फोनमा मात्र सुरक्षित रहन्छ। Send थिचेपछि, हटाएपछि वा २४ घण्टापछि मेटिन्छ।</p>
+        </Section>
+
         <Section ne="कति समय राखिन्छ / हटाउने" en="Retention & deletion">
           <p lang="en">Photos are kept by the couple as wedding memories. If you want a photo you sent to be removed, ask the couple and they will delete it from Drive.</p>
           <p lang="ne">तपाईंले पठाएको फोटो हटाउन चाहनुभयो भने दुलहा-दुलहीलाई भन्नुहोस्, उहाँहरूले हटाइदिनुहुन्छ।</p>
