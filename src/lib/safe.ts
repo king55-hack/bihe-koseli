@@ -18,3 +18,10 @@ export const tabStore = {
   set(k: string, v: string) { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } },
   remove(k: string) { try { sessionStorage.removeItem(k); } catch { /* ignore */ } },
 };
+
+/** Vibration is Android/Chrome only (iOS Safari has none). Never throws, never blocks. */
+export function triggerHaptic(pattern: number | number[]): void {
+  try {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(pattern);
+  } catch { /* ignore: some WebViews throw */ }
+}

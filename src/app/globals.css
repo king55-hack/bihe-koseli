@@ -135,3 +135,6 @@ img { max-width: 100%; }
 }
 .confetti-fall { position: absolute; top: 0; animation: confetti-fall linear both; will-change: transform; }
 .confetti-sway { display: block; animation: confetti-sway 2.1s ease-in-out infinite; }
+
+/* JPG/PNG icons with a white or cream backdrop blend into the warm surfaces */
+.icon-blend { mix-blend-mode: multiply; object-fit: contain; }

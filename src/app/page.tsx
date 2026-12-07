@@ -3,7 +3,7 @@ import { Bi } from "@/components/Bi";
 import { CoupleNames } from "@/components/CoupleNames";
 import { Footer } from "@/components/Footer";
 import { Uploader } from "@/components/Uploader";
-import { FestiveBorder, Mandala } from "@/components/ornaments";
+import { Mandala } from "@/components/ornaments";
 
 export default function Home() {
   return (
@@ -18,9 +18,10 @@ export default function Home() {
       <Mandala className="pointer-events-none absolute left-1/2 top-[340px] -z-10 w-[640px] max-w-none -translate-x-1/2" />
       <Mandala className="pointer-events-none absolute bottom-[-180px] left-1/2 -z-10 w-[560px] max-w-none -translate-x-1/2 rotate-12" />
 
-      <FestiveBorder />
-
-      <header className="bg-crimson px-4 pb-4 pt-3 text-white">
+      <header className="relative bg-crimson px-4 pb-4 pt-[98px] text-white">
+        {/* marigold garland hanging in swags (transparent PNG, flowers only) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/marigold-border.png" alt="" aria-hidden="true" width={430} height={93} className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full" fetchPriority="high" />
         <div className="relative flex min-h-[84px] items-center justify-center">
           {/* logo: top-left, on a small cream badge so it stays visible on crimson */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -54,6 +55,13 @@ export default function Home() {
           </p>
         </noscript>
         <div className="invite-card">
+          {/* marigold corner accents */}
+          {/* eslint-disable @next/next/no-img-element */}
+          <img src="/icons/marigold.png" alt="" width={56} height={29} aria-hidden="true" className="icon-blend pointer-events-none absolute -left-4 -top-3 z-10 w-14 -rotate-12" />
+          <img src="/icons/marigold.png" alt="" width={56} height={29} aria-hidden="true" className="icon-blend pointer-events-none absolute -right-4 -top-3 z-10 w-14 rotate-12 -scale-x-100" />
+          <img src="/icons/marigold.png" alt="" width={56} height={29} aria-hidden="true" className="icon-blend pointer-events-none absolute -bottom-3 -left-4 z-10 w-14 rotate-12" />
+          <img src="/icons/marigold.png" alt="" width={56} height={29} aria-hidden="true" className="icon-blend pointer-events-none absolute -bottom-3 -right-4 z-10 w-14 -rotate-12 -scale-x-100" />
+          {/* eslint-enable @next/next/no-img-element */}
           <div className="mb-5 flex items-center justify-center gap-2" aria-hidden="true">
             <span className="h-px w-14 bg-gold" /><span className="h-2 w-2 rotate-45 bg-crimson" /><span className="h-2.5 w-2.5 rotate-45 border-2 border-gold" /><span className="h-2 w-2 rotate-45 bg-crimson" /><span className="h-px w-14 bg-gold" />
           </div>
