@@ -130,6 +130,21 @@ export default async function QrPoster({ searchParams }: { searchParams: Promise
             </div>
           </div>
 
+          {/* right under the QR: what to do if it will not open */}
+          <div className="w-full rounded-[3mm] border-[0.4mm] border-dashed border-gold-deep bg-white/80 px-[5mm] py-[2.5mm]">
+            <p lang="ne" className="text-[11pt] font-bold leading-snug text-crimson">QR बाट खुलेन भने वेबसाइट लिङ्क हातले टाइप गर्नुहोस्, अनि पासवर्ड हाल्नुहोस्</p>
+            <p lang="en" className="text-[9.5pt] leading-snug">If the QR doesn&apos;t open, type the website link by hand, then enter the password</p>
+            <div className="mt-[2mm] flex items-center justify-center gap-[5mm]">
+              <span className="text-[15pt] font-bold tracking-wide text-ink">{displayHost}</span>
+              <span className="flex items-center gap-[1.5mm]">
+                <span lang="ne" className="text-[10pt] font-bold">पासवर्ड <span lang="en" className="font-normal">/ Password</span></span>
+                {pin.split("").map((d, i) => (
+                  <span key={i} className="grid h-[8mm] w-[6.5mm] place-items-center rounded-[1mm] border-[0.4mm] border-crimson bg-white text-[13pt] font-bold text-crimson">{d}</span>
+                ))}
+              </span>
+            </div>
+          </div>
+
           {/* required message */}
           <div>
             <p lang="ne" className="text-[21pt] font-bold leading-snug text-crimson">विवाहको तस्बिर लिएर दुलहा-दुलहीलाई उपहार दिऔं</p>
@@ -148,15 +163,6 @@ export default async function QrPoster({ searchParams }: { searchParams: Promise
             ))}
           </div>
 
-          {/* fallback if QR scanning is hard */}
-          <div className="flex items-center justify-center gap-[3mm] rounded-[3mm] border-[0.4mm] border-dashed border-gold-deep bg-white/80 px-[5mm] py-[2mm] text-[10pt]">
-            <span><b lang="ne">स्क्यान गर्न गाह्रो भए:</b> <span lang="en">Can&apos;t scan? Open</span> <b>{displayHost}</b> <span lang="en">and type</span></span>
-            <span className="flex gap-[1.2mm]">
-              {pin.split("").map((d, i) => (
-                <span key={i} className="grid h-[7.5mm] w-[6mm] place-items-center rounded-[1mm] border-[0.4mm] border-crimson bg-white text-[12pt] font-bold text-crimson">{d}</span>
-              ))}
-            </span>
-          </div>
         </div>
       </div>
     </>
