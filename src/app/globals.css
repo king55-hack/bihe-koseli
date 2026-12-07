@@ -50,3 +50,88 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ───────── BiheKoseli signature look ─────────
+   Buttons: chamfered corners + a dashed "embroidery stitch" inside, like Dhaka-topi / pote-mala work.
+   (Deliberately NOT the usual rounded pill with a glossy shadow.) */
+.kb-wrap { display: block; filter: drop-shadow(0 4px 0 var(--kb-shadow, #B87D22)); transition: transform .08s ease, filter .08s ease; }
+.kb-wrap:active { transform: translateY(3px); filter: drop-shadow(0 1px 0 var(--kb-shadow, #B87D22)); }
+.kb-wrap[data-disabled="true"] { filter: none; transform: none; }
+
+.kb {
+  --cut: 14px;
+  position: relative; display: flex; width: 100%; align-items: center; justify-content: center; gap: 14px;
+  min-height: 76px; padding: 12px 22px; border: 0;
+  font: inherit; font-size: 1.2rem; line-height: 1.3; text-align: center;
+  background: var(--kb-bg); color: var(--kb-fg);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+                     calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+.kb::after { /* the stitch line */
+  content: ""; position: absolute; inset: 8px; pointer-events: none;
+  border: 2px dashed var(--kb-stitch); border-radius: 2px;
+}
+.kb:focus-visible { outline: 4px solid var(--kb-focus); outline-offset: -14px; }
+.kb:disabled { cursor: not-allowed; }
+.kb-sm { min-height: 64px; font-size: 1.5rem; font-weight: 700; padding: 8px 12px; --cut: 11px; }
+.kb-sm::after { inset: 6px; }
+
+.kb-gold    { --kb-bg: #E09F3E; --kb-fg: #1F1F1F; --kb-stitch: rgba(31,31,31,.55); --kb-focus: #1F1F1F; --kb-shadow: #B87D22; }
+.kb-crimson { --kb-bg: #8B1E3F; --kb-fg: #FFFFFF; --kb-stitch: #E09F3E;           --kb-focus: #FFFFFF; --kb-shadow: #5E1229; }
+.kb-cream   { --kb-bg: #FFF1D6; --kb-fg: #1F1F1F; --kb-stitch: #B87D22;           --kb-focus: #8B1E3F; --kb-shadow: #E3C98F; }
+.kb:disabled { --kb-bg: #E4DCCB; --kb-fg: #3B3B3B; --kb-stitch: #B9AE97; }
+
+/* round medallion that holds the emoji icon */
+.kb-icon {
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  font-size: 1.7rem; line-height: 1; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 2px rgba(31,31,31,.25);
+}
+.kb-crimson .kb-icon { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 2px rgba(224,159,62,.9); }
+.kb-text { flex: 1; text-align: center; }
+
+/* Banner bottom edge: hanging "jhalar" scallops */
+.scallop {
+  height: 16px; margin-top: -1px;
+  background: radial-gradient(circle at 12px 0, var(--color-crimson) 11px, transparent 12px) 0 0 / 24px 16px repeat-x;
+}
+
+/* Photo frame: white mat + stitched edge */
+.frame { background: #fff; border: 2px dashed var(--color-gold-dark); border-radius: 14px; padding: 6px; }
+.frame img { border-radius: 8px; }
+
+/* ───────── Invitation-card frame (double gold border + crimson corner marks) ───────── */
+.invite-card {
+  --crimson: #8B1E3F;
+  position: relative;
+  margin: 8px 6px 0;
+  padding: 22px 14px 20px;
+  border: 2px solid var(--color-gold);
+  border-radius: 6px;
+  background-color: rgba(255, 254, 251, .78);
+  box-shadow: 0 0 0 4px #FFFDF9, 0 0 0 6px var(--color-gold), 0 14px 26px -16px rgba(139, 30, 63, .45);
+  background-image:
+    linear-gradient(var(--crimson), var(--crimson)), linear-gradient(var(--crimson), var(--crimson)),
+    linear-gradient(var(--crimson), var(--crimson)), linear-gradient(var(--crimson), var(--crimson)),
+    linear-gradient(var(--crimson), var(--crimson)), linear-gradient(var(--crimson), var(--crimson)),
+    linear-gradient(var(--crimson), var(--crimson)), linear-gradient(var(--crimson), var(--crimson));
+  background-repeat: no-repeat;
+  background-size: 24px 3px, 3px 24px, 24px 3px, 3px 24px, 24px 3px, 3px 24px, 24px 3px, 3px 24px;
+  background-position:
+    left 7px top 7px, left 7px top 7px,
+    right 7px top 7px, right 7px top 7px,
+    left 7px bottom 7px, left 7px bottom 7px,
+    right 7px bottom 7px, right 7px bottom 7px;
+}
+
+/* ───────── Thank-you celebration ───────── */
+@keyframes confetti-fall {
+  0%   { transform: translate3d(0, -14vh, 0) rotate(0deg); opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translate3d(var(--dx), 112vh, 0) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes confetti-sway {
+  0%, 100% { transform: translateX(-14px) rotate(-25deg); }
+  50%      { transform: translateX(14px) rotate(25deg); }
+}
+.confetti-fall { position: absolute; top: 0; animation: confetti-fall linear both; will-change: transform; }
+.confetti-sway { display: block; animation: confetti-sway 2.1s ease-in-out infinite; }

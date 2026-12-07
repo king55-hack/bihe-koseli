@@ -24,12 +24,21 @@ export function uploadOne(
   });
 }
 
-export async function postJson(url: string, body: unknown) {
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+export async function postJson(url: string, body: unknown, timeoutMs = 10_000) {
+  // A hung request must never leave the screen waiting forever.
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  let r: Response;
+  try {
+    r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctl.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
   let data: { ok?: boolean; error?: string } = {};
   try { data = await r.json(); } catch { /* ignore */ }
   return { ok: r.ok && data.ok !== false, status: r.status, error: data.error };
