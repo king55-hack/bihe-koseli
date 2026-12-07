@@ -8,7 +8,7 @@ import "./globals.css";
 import { APP } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: `${APP.nameEn} (${APP.nameNe}) — ${APP.groomEn} & ${APP.brideEn}`,
+  title: `${APP.nameEn} (${APP.nameNe})`, // no names: the title is visible to anyone
   description: "Capture & gift wedding photos to the bride & groom",
   robots: { index: false, follow: false }, // private event
 };

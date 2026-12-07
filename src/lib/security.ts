@@ -30,7 +30,7 @@ export function clientIp(req: Request): string {
  * Tiny in-memory sliding-window limiter.
  * LIMITATION: each serverless instance has its own memory, so this slows
  * casual guessing but is not a hard guarantee. For a hard guarantee use a
- * shared store (Upstash Redis / Vercel KV). See README "Security notes".
+ * shared store (Upstash Redis / Vercel KV).
  */
 const buckets = new Map<string, number[]>();
 

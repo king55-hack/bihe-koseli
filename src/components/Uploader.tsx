@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LIMITS, PORTFOLIO_MODE } from "@/lib/config";
+import { COUPLE_EVENT, LIMITS, PORTFOLIO_MODE } from "@/lib/config";
 import { compressPhoto } from "@/lib/compress";
 import { ApiError, postJson, uploadOne } from "@/lib/uploadClient";
 import { tabStore, uuid } from "@/lib/safe";
@@ -95,6 +95,7 @@ export function Uploader() {
     try {
       const r = await postJson("/api/unlock", { pin: candidate });
       if (r.ok) {
+        if (r.couple) window.dispatchEvent(new CustomEvent(COUPLE_EVENT, { detail: r.couple }));
         setPin(candidate);
         tabStore.set(PIN_KEY, candidate);
         setScreen("form");

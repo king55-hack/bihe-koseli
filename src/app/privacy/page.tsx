@@ -34,8 +34,8 @@ export default function Privacy() {
 
       <main className="px-5 pt-2 leading-relaxed">
         <Section ne="यो के हो?" en="What is this?">
-          <p lang="ne">{APP.nameNe} {APP.groomNe} र {APP.brideNe} को विवाहमा पाहुनाहरूले खिचेका तस्बिर दुलहा-दुलहीलाई उपहार दिने सानो वेबसाइट हो।</p>
-          <p lang="en">{APP.nameEn} is a small private website where wedding guests gift photos to {APP.groomEn} &amp; {APP.brideEn}. It is not a commercial service.</p>
+          <p lang="ne">{APP.nameNe} दुलहा-दुलहीको विवाहमा पाहुनाहरूले खिचेका तस्बिर दुलहा-दुलहीलाई उपहार दिने सानो वेबसाइट हो।</p>
+          <p lang="en">{APP.nameEn} is a small private website where wedding guests gift photos to the bride and groom. It is not a commercial service.</p>
         </Section>
 
         <Section ne="हामी के जम्मा गर्छौं" en="What we collect">
@@ -79,7 +79,7 @@ export default function Privacy() {
 
         <Section ne="सम्पर्क / हटाउने अनुरोध" en="Contact & removal requests">
           <p lang="en">
-            {contact ? <>Email: <a className="text-crimson underline" href={`mailto:${contact}`}>{contact}</a></> : <>Please ask {APP.groomEn} or {APP.brideEn} directly.</>}
+            {contact ? <>Email: <a className="text-crimson underline" href={`mailto:${contact}`}>{contact}</a></> : <>Please ask the bride or groom directly.</>}
           </p>
         </Section>
 
