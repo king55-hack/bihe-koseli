@@ -17,14 +17,10 @@ export default function Home() {
       <Mandala className="pointer-events-none absolute left-1/2 top-[340px] -z-10 w-[640px] max-w-none -translate-x-1/2" />
       <Mandala className="pointer-events-none absolute bottom-[-180px] left-1/2 -z-10 w-[560px] max-w-none -translate-x-1/2 rotate-12" />
 
-      {/* marigold garland banner */}
-      <div
-        aria-hidden="true"
-        className="h-[58px] bg-[length:auto_100%] bg-center bg-repeat-x mix-blend-multiply"
-        style={{ backgroundImage: "url(/icons/marigold-border.png)" }}
-      />
-
-      <header className="bg-crimson px-4 pb-4 pt-3 text-white">
+      <header className="relative bg-crimson px-4 pb-4 pt-[98px] text-white">
+        {/* marigold garland hanging in swags (transparent PNG, flowers only) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/marigold-border.png" alt="" aria-hidden="true" width={430} height={93} className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full" fetchPriority="high" />
         <div className="relative flex min-h-[84px] items-center justify-center">
           {/* logo: top-left, on a small cream badge so it stays visible on crimson */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
