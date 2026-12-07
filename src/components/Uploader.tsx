@@ -5,6 +5,7 @@ import { compressPhoto } from "@/lib/compress";
 import { ApiError, postJson, uploadOne } from "@/lib/uploadClient";
 import { tabStore, uuid } from "@/lib/safe";
 import { Celebration } from "./Celebration";
+import { triggerHaptic } from "@/lib/safe";
 import { clearDraft, DRAFT_TTL_HOURS, loadDraft, saveDraft } from "@/lib/draft";
 import { Bi } from "./Bi";
 import { KButton } from "./KButton";
@@ -160,6 +161,7 @@ export function Uploader() {
         setBusyPrep((n) => n - 1);
       }
     }
+    if (take.length > 0) triggerHaptic(40);
     setNotice(note);
     if (galleryRef.current) galleryRef.current.value = "";
     if (cameraRef.current) cameraRef.current.value = "";
@@ -170,6 +172,7 @@ export function Uploader() {
   }, [photos.length, notice]);
 
   function removePhoto(id: number) {
+    triggerHaptic(40);
     setPhotos((cur) => {
       const gone = cur.find((p) => p.id === id);
       if (gone) URL.revokeObjectURL(gone.url);
@@ -251,6 +254,7 @@ export function Uploader() {
     clearDraft(); // sent successfully → nothing to keep on this phone
     setThanksName(name.trim());
     setProgress(1);
+    triggerHaptic([80, 60, 120]);
     setScreen("thanks");
   }
 
@@ -313,7 +317,7 @@ export function Uploader() {
               <KButton variant="gold" icon="📸" disabled={full || busyPrep > 0} onClick={() => cameraRef.current?.click()}>
                 <Bi ne="अहिले फोटो खिच्नुहोस्" en="Take a Photo Now" />
               </KButton>
-              <KButton variant="cream" icon="🖼️" disabled={full || busyPrep > 0} onClick={() => galleryRef.current?.click()}>
+              <KButton variant="cream" icon={<img src="/icons/gallery.png" alt="" width={36} height={36} className="icon-blend" />} disabled={full || busyPrep > 0} onClick={() => galleryRef.current?.click()}>
                 <Bi
                   ne={photos.length ? `ग्यालरीबाट थप्नुहोस् (${toNe(left)} बाँकी)` : "ग्यालरीबाट ५ वटा सम्म छान्नुहोस्"}
                   en={photos.length ? `Add from Gallery (${left} left)` : "Choose up to 5 from Gallery"}

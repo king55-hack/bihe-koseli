@@ -2,7 +2,7 @@
   "name": "bihe-koseli",
   "version": "1.0.0",
   "private": true,
-  "description": "BiheKoseli (\u092c\u093f\u0939\u0947 \u0915\u094b\u0938\u0947\u0932\u0940) \u2014 easy wedding photo gifting for Rajan & Puja",
+  "description": "BiheKoseli (बिहे कोसेली) — easy wedding photo gifting for Rajan & Puja",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -17,6 +17,7 @@
     "@googleapis/drive": "^27.1.0",
     "@googleapis/gmail": "^22.1.0",
     "browser-image-compression": "^2.0.2",
+    "canvas-confetti": "^1.9.4",
     "google-auth-library": "^11.3.4",
     "next": "^16.5.0",
     "qrcode": "^1.5.4",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^26.6.11",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
