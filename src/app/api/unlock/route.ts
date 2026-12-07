@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { PORTFOLIO_MODE } from "@/lib/config";
+import { couple } from "@/lib/couple";
 import { clientIp, hit, isBlocked, pinIsValid } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -16,7 +17,8 @@ export async function POST(req: Request) {
   let pin: unknown;
   try { pin = (await req.json())?.pin; } catch { /* bad body → treated as wrong */ }
 
-  if (pinIsValid(pin)) return NextResponse.json({ ok: true });
+  // the names are given out only to someone who has the code
+  if (pinIsValid(pin)) return NextResponse.json({ ok: true, couple: couple() });
   hit(key, FAIL_MAX, WINDOW);
   await new Promise((r) => setTimeout(r, 400)); // small delay slows brute force
   return NextResponse.json({ ok: false, error: "wrong_pin" }, { status: 401 });

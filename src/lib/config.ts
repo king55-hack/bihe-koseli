@@ -2,11 +2,13 @@
 export const APP = {
   nameEn: "BiheKoseli",
   nameNe: "बिहे कोसेली",
-  groomEn: "Rajan",
-  groomNe: "राजन",
-  brideEn: "Puja",
-  brideNe: "पूजा",
 } as const;
+
+/** The couple's names are NOT in the code. They come from the hosting settings (see lib/couple.ts) and are sent to a
+ *  guest only after the right code. Everyone else sees these general words. */
+export type Couple = { groomEn: string; groomNe: string; brideEn: string; brideNe: string };
+export const GENERIC_COUPLE: Couple = { groomEn: "Groom", groomNe: "दुलहा", brideEn: "Bride", brideNe: "दुलही" };
+export const COUPLE_EVENT = "bk:couple";
 
 export const LIMITS = {
   maxPhotos: 5,

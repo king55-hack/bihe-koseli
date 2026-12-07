@@ -1,3 +1,5 @@
+import type { Couple } from "./config";
+
 export class ApiError extends Error {
   constructor(public code: string, public status: number) { super(code); }
 }
@@ -39,7 +41,7 @@ export async function postJson(url: string, body: unknown, timeoutMs = 10_000) {
   } finally {
     clearTimeout(timer);
   }
-  let data: { ok?: boolean; error?: string } = {};
+  let data: { ok?: boolean; error?: string; couple?: Couple } = {};
   try { data = await r.json(); } catch { /* ignore */ }
-  return { ok: r.ok && data.ok !== false, status: r.status, error: data.error };
+  return { ok: r.ok && data.ok !== false, status: r.status, error: data.error, couple: data.couple };
 }

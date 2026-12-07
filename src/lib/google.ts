@@ -4,6 +4,7 @@ import { drive as driveApi } from "@googleapis/drive";
 import { gmail as gmailApi } from "@googleapis/gmail";
 import { OAuth2Client } from "google-auth-library";
 import { APP, LIMITS } from "./config";
+import { couple } from "./couple";
 
 /**
  * Auth: OAuth2 refresh token for the wedding Gmail account.
@@ -134,10 +135,11 @@ export async function notifyBatch(batchId: string, guestName: string): Promise<{
   if (!to || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(to)) throw new Error("NOTIFY_EMAIL missing/invalid");
 
   const who = guestName || "A guest";
+  const names = couple();
   const subject = `📸 ${who} sent ${count} photo${count > 1 ? "s" : ""} — ${APP.nameEn}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:16px;color:#1F1F1F">
     <h2 style="color:#8B1E3F;margin:0 0 8px">${esc(APP.nameNe)} / ${esc(APP.nameEn)}</h2>
-    <p><b>${esc(who)}</b> has gifted <b>${count}</b> photo${count > 1 ? "s" : ""} to ${esc(APP.groomEn)} &amp; ${esc(APP.brideEn)}. 🎉</p>
+    <p><b>${esc(who)}</b> has gifted <b>${count}</b> photo${count > 1 ? "s" : ""} to ${esc(names.groomEn)} &amp; ${esc(names.brideEn)}. 🎉</p>
     <p><a href="${esc(folder.link)}" style="background:#8B1E3F;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;display:inline-block">Open photos in Google Drive</a></p>
   </div>`;
   const mime = [

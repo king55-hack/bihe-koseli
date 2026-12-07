@@ -1,5 +1,6 @@
 import { APP, PORTFOLIO_MODE } from "@/lib/config";
 import { Bi } from "@/components/Bi";
+import { CoupleNames } from "@/components/CoupleNames";
 import { Footer } from "@/components/Footer";
 import { Uploader } from "@/components/Uploader";
 import { Mandala } from "@/components/ornaments";
@@ -36,12 +37,7 @@ export default function Home() {
             <p className="text-xs tracking-wide text-gold-light">
               {APP.nameNe} · {APP.nameEn}
             </p>
-            <h1 className="my-0.5 text-[1.5rem] font-bold leading-tight">
-              {APP.groomNe} <span className="text-gold">♥</span> {APP.brideNe}
-              <span className="block text-base font-normal opacity-90">
-                {APP.groomEn} &amp; {APP.brideEn}
-              </span>
-            </h1>
+            <CoupleNames />
           </div>
         </div>
         <Bi

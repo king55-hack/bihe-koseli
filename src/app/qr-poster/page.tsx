@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { APP, PORTFOLIO_MODE } from "@/lib/config";
+import { couple } from "@/lib/couple";
 import { safeEqual } from "@/lib/security";
 import { PrintButton } from "@/components/PrintButton";
 import { Flower, Marigold } from "@/components/ornaments";
@@ -71,6 +72,7 @@ export default async function QrPoster({ searchParams }: { searchParams: Promise
     return <main className="p-8 text-xl">WEDDING_PIN must be 4–6 digits in the environment variables</main>;
   }
   const link = `${base}/?pin=${pin}`;
+  const names = couple(); // this page is behind POSTER_KEY, so the printed poster can carry the names
 
   // Vector SVG → razor sharp at any print size. Error-correction H survives smudges/folds.
   const svg = await QRCode.toString(link, { type: "svg", errorCorrectionLevel: "H", margin: 2, color: { dark: "#1F1F1F", light: "#FFFFFF" } });
@@ -115,9 +117,9 @@ export default async function QrPoster({ searchParams }: { searchParams: Promise
               <span className="h-[0.4mm] w-[26mm] bg-gold" /><span className="h-[2.5mm] w-[2.5mm] rotate-45 bg-crimson" /><span className="h-[0.4mm] w-[26mm] bg-gold" />
             </div>
             <h1 className="text-[34pt] font-bold leading-tight text-crimson">
-              {APP.groomNe} <span className="text-gold">♥</span> {APP.brideNe}
+              {names.groomNe} <span className="text-gold">♥</span> {names.brideNe}
             </h1>
-            <p className="text-[14pt] text-ink">{APP.groomEn} &amp; {APP.brideEn}</p>
+            <p className="text-[14pt] text-ink">{names.groomEn} &amp; {names.brideEn}</p>
           </div>
 
           {/* QR in a temple-arch frame */}
