@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { APP } from "@/lib/config";
+import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: `Privacy / गोपनीयता — ${APP.nameEn}`,
@@ -75,6 +76,7 @@ export default function Privacy() {
 
         <p className="mt-10"><a href="/" className="text-crimson underline">← फर्कनुहोस् / Back to {APP.nameEn}</a></p>
       </main>
+      <Footer />
     </div>
   );
 }

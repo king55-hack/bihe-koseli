@@ -1,5 +1,6 @@
 import { APP, PORTFOLIO_MODE } from "@/lib/config";
 import { Bi } from "@/components/Bi";
+import { Footer } from "@/components/Footer";
 import { Uploader } from "@/components/Uploader";
 
 export default function Home() {
@@ -30,9 +31,7 @@ export default function Home() {
       <main className="px-4 pt-5">
         <Uploader />
       </main>
-      <footer className="mt-10 text-center text-sm text-[#444]">
-        <a href="/privacy" className="underline">गोपनीयता / Privacy</a>
-      </footer>
+      <Footer />
     </div>
   );
 }

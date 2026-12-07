@@ -19,3 +19,9 @@ export const LIMITS = {
 
 /** Inlined at build time by Next.js — available in browser and server. */
 export const PORTFOLIO_MODE = process.env.NEXT_PUBLIC_PORTFOLIO_MODE === "true";
+
+export const OWNER = {
+  name: "Rajan Rimal",
+  portfolioUrl: "https://rajanrimal.com.np",
+  portfolioLabel: "rajanrimal.com.np",
+} as const;
