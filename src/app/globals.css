@@ -4,7 +4,9 @@
   --color-crimson: #8B1E3F;
   --color-crimson-dark: #5E1229;
   --color-gold: #E09F3E;
-  --color-gold-dark: #B87D22;
+  --color-gold-dark: #B87D22; /* borders/shadows only */
+  --color-gold-deep: #8A5A0F; /* gold-ish TEXT on cream, 5.8:1 */
+  --color-gold-light: #F4C77B; /* gold-ish TEXT on crimson, 5.6:1 */
   --color-cream: #FFFDF9;
   --color-ink: #1F1F1F;
   --color-danger: #C62828;

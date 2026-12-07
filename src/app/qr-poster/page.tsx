@@ -34,8 +34,8 @@ export default async function QrPoster({ searchParams }: { searchParams: Promise
   const base = (process.env.NEXT_PUBLIC_SITE_URL || `${proto}://${host}`).replace(/\/$/, "");
 
   const pin = PORTFOLIO_MODE ? "0000" : process.env.WEDDING_PIN;
-  if (!pin || !/^\d{4}$/.test(pin)) {
-    return <main className="p-8 text-xl">WEDDING_PIN must be a 4-digit number in .env</main>;
+  if (!pin || !/^\d{4,6}$/.test(pin)) {
+    return <main className="p-8 text-xl">WEDDING_PIN must be 4–6 digits in the environment variables</main>;
   }
   const link = `${base}/?pin=${pin}`;
 
@@ -68,7 +68,7 @@ export default async function QrPoster({ searchParams }: { searchParams: Promise
         ))}
 
         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-[26mm] text-center">
-          <p className="text-[26pt] font-bold tracking-wide text-gold-dark">{APP.nameEn} ({APP.nameNe})</p>
+          <p className="text-[26pt] font-bold tracking-wide text-gold-deep">{APP.nameEn} ({APP.nameNe})</p>
           <h1 className="mt-2 text-[40pt] font-bold leading-tight text-crimson">
             {APP.groomNe} <span className="text-gold">♥</span> {APP.brideNe}
           </h1>
