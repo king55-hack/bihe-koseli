@@ -13,7 +13,7 @@ export default function Home() {
       )}
       <div className="garland" aria-hidden="true" />
       <header className="bg-crimson px-5 pb-6 pt-5 text-center text-white">
-        <p className="text-sm tracking-wide text-gold">
+        <p className="text-sm tracking-wide text-gold-light">
           {APP.nameNe} · {APP.nameEn}
         </p>
         <h1 className="my-1 text-[1.7rem] font-bold">

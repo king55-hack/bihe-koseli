@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { PIN_LENGTH } from "./config";
 
 /** Constant-time string compare (prevents timing attacks on the PIN). */
 export function safeEqual(a: string, b: string): boolean {
@@ -14,8 +15,9 @@ export function safeEqual(a: string, b: string): boolean {
 
 export function pinIsValid(candidate: unknown): boolean {
   const real = process.env.WEDDING_PIN;
-  if (!real || !/^\d{4}$/.test(real)) return false; // misconfigured → fail closed
-  if (typeof candidate !== "string" || !/^\d{4}$/.test(candidate)) return false;
+  // misconfigured (not 4–6 digits, or length ≠ NEXT_PUBLIC_PIN_LENGTH) → fail closed
+  if (!real || !new RegExp(`^\\d{${PIN_LENGTH}}$`).test(real)) return false;
+  if (typeof candidate !== "string" || candidate.length !== PIN_LENGTH || !/^\d+$/.test(candidate)) return false;
   return safeEqual(candidate, real);
 }
 

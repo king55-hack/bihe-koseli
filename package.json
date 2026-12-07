@@ -2,12 +2,14 @@
   "name": "bihe-koseli",
   "version": "1.0.0",
   "private": true,
-  "description": "BiheKoseli (बिहे कोसेली) — easy wedding photo gifting for Rajan & Puja",
+  "description": "BiheKoseli (\u092c\u093f\u0939\u0947 \u0915\u094b\u0938\u0947\u0932\u0940) \u2014 easy wedding photo gifting for Rajan & Puja",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "postinstall": "node scripts/copy-vendor.mjs",
+    "prebuild": "node scripts/copy-vendor.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans": "^5.3.1",

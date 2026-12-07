@@ -28,6 +28,7 @@ npm run dev                     # open http://localhost:3000
 | `WEDDING_PIN` | Any 4 digits. It is inside the QR link and is checked **on the server**. |
 | `POSTER_KEY` | Long random text. Protects `/qr-poster` (because the QR contains the PIN). Make one: `openssl rand -hex 16` |
 | `NEXT_PUBLIC_SITE_URL` | Your public site address, e.g. `https://bihekoseli.vercel.app` (goes inside the QR). |
+| `NEXT_PUBLIC_PIN_LENGTH` | *(optional)* `4` (default) to `6`. For a stronger code set `6` **and** put a 6-digit `WEDDING_PIN`, then redeploy and reprint the poster. |
 | `NEXT_PUBLIC_PORTFOLIO_MODE` | `true` = demo (badge, auto-unlock, fake 2-second upload, **never** touches Google). `false` = real. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REFRESH_TOKEN` | From step 3 below. |
 | `DRIVE_FOLDER_ID` | *(optional)* ID of a Drive folder you created, e.g. `15XfzOsR…` (the end of `drive.google.com/drive/folders/<ID>`). Needs the `drive` scope (see step 5). Blank = app auto-creates “BiheKoseli Photos”. |
@@ -98,10 +99,14 @@ Phone ──▶ POST /api/finish ──▶ ONE email per batch (Gmail API)
 | Photo location leaks (GPS) | Stripped in browser **and** again on server |
 | PIN leaking via the address bar or links | Removed from the URL after unlock; `Referrer-Policy: no-referrer` |
 | Someone opening the poster page to read the PIN | `/qr-poster` returns 404 without `POSTER_KEY` |
+| Search engines indexing the site | `robots.txt` blocks everything except `/privacy`; pages also send `noindex` |
+| Script injection / clickjacking | Content-Security-Policy (own origin only; the image-compression worker is self-hosted, no CDN), `X-Frame-Options: DENY`, HSTS, `nosniff`; `/api/*` is `Cache-Control: no-store` |
 | Email spam to you | One email per batch (flagged on the Drive folder); finish endpoint is rate-limited |
 | Stolen Google token | Dedicated account + minimal scopes (`drive.file` by default; `drive` only with `DRIVE_FOLDER_ID`, so keep that Gmail wedding-only); revoke any time |
 
 **Honest limits:** a 4-digit PIN is *convenience*, not strong security — anyone who photographs the poster can upload, and the in-memory rate limiter is per server instance (a determined attacker on Vercel could spread guesses). For a stronger guarantee, move the counters to Upstash Redis / Vercel KV and use a 6-digit PIN. For a family wedding this is a sensible trade-off; the worst case is some junk photos in a Drive folder, never access to your account or files.
+
+CSP note: Next.js needs inline scripts for hydration, so `script-src` includes `'unsafe-inline'` (a nonce-based policy would make every page dynamic). Everything else is locked to our own origin.
 
 Check headers yourself: `curl -sI https://your-site/ | grep -iE "referrer|frame|nosniff"`
 

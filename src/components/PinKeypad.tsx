@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { PIN_LENGTH } from "@/lib/config";
 import { Bi } from "./Bi";
 
 /** Simple 4-digit keypad. Big buttons, auto-submits on the 4th digit. */
@@ -9,10 +10,10 @@ export function PinKeypad({
   const [pin, setPin] = useState("");
 
   function press(d: string) {
-    if (busy || pin.length >= 4) return;
+    if (busy || pin.length >= PIN_LENGTH) return;
     const next = pin + d;
     setPin(next);
-    if (next.length === 4) {
+    if (next.length === PIN_LENGTH) {
       onSubmit(next);
       setTimeout(() => setPin(""), 500);
     }
@@ -22,9 +23,9 @@ export function PinKeypad({
 
   return (
     <section className="text-center" aria-label="PIN">
-      <Bi ne="गोप्य कोड हाल्नुहोस्" en="Enter the 4-digit code from the table card" className="text-crimson text-xl" />
-      <div className="my-5 flex justify-center gap-3" aria-live="polite" aria-label={`${pin.length} of 4 digits`}>
-        {[0, 1, 2, 3].map((i) => (
+      <Bi ne="गोप्य कोड हाल्नुहोस्" en={`Enter the ${PIN_LENGTH}-digit code from the table card`} className="text-crimson text-xl" />
+      <div className="my-5 flex justify-center gap-3" aria-live="polite" aria-label={`${pin.length} of ${PIN_LENGTH} digits`}>
+        {Array.from({ length: PIN_LENGTH }, (_, i) => i).map((i) => (
           <span key={i} className={`h-5 w-5 rounded-full border-2 border-crimson ${i < pin.length ? "bg-crimson" : "bg-white"}`} />
         ))}
       </div>

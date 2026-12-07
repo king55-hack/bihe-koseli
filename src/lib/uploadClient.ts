@@ -14,7 +14,7 @@ export function uploadOne(
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) return resolve();
-      let code = "server";
+      let code = xhr.status === 413 ? "too_big" : "server"; // 413 can also come from the platform (non-JSON)
       try { code = JSON.parse(xhr.responseText).error ?? code; } catch { /* ignore */ }
       reject(new ApiError(code, xhr.status));
     };

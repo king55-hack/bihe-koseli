@@ -4,6 +4,8 @@ import { LIMITS } from "./config";
 /** Shrink a phone photo (often 5–12 MB) to ≤1600px and <1 MB. EXIF/GPS is dropped by the canvas re-encode. */
 export async function compressPhoto(file: File): Promise<File> {
   const base = {
+    // Worker script is served from OUR domain (public/vendor), not a public CDN.
+    libURL: `${window.location.origin}/vendor/browser-image-compression.js`,
     maxWidthOrHeight: LIMITS.maxEdgePx,
     useWebWorker: true,
     fileType: "image/jpeg",

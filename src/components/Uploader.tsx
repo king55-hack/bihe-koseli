@@ -18,7 +18,9 @@ const MSG = {
   ready: { ne: "बधाई छ! ५ वटा तयार छन्।", en: "Great! 5 photos are ready." },
   notPhoto: { ne: "फोटो मात्र छान्न मिल्छ।", en: "Only photos can be sent." },
   failedPhoto: { ne: "यो फोटो तयार हुन सकेन। अर्को छान्नुहोस्।", en: "This photo couldn't be prepared. Please try another." },
-  slow: { ne: "इन्टरनेट सुस्त छ। फेरि थिच्नुहोस् — पठाइसकेका फोटो दोहोरिँदैनन्।", en: "Slow internet. Tap Send again — photos already sent won't repeat." },
+  offline: { ne: "इन्टरनेट जोडिएन। जोडिएपछि फेरि थिच्नुहोस्।", en: "No internet. Tap Send again once you're connected." },
+  busy: { ne: "सर्भर व्यस्त छ। केही बेरमा फेरि थिच्नुहोस्।", en: "The server is busy. Please tap Send again in a moment." },
+  tooBig: { ne: "यो फोटो धेरै ठूलो छ। अर्को फोटो छान्नुहोस्।", en: "That photo is too big. Please choose another." },
   tooMany: { ne: "धेरै प्रयास भयो। केही मिनेट पछि फेरि प्रयास गर्नुहोस्।", en: "Too many tries. Please wait a few minutes." },
   wrong: { ne: "कोड मिलेन। फेरि प्रयास गर्नुहोस्।", en: "That code didn't match. Please try again." },
 } satisfies Record<string, { ne: string; en: string }>;
@@ -36,6 +38,8 @@ export function Uploader() {
   const [busyPrep, setBusyPrep] = useState(0); // photos currently being compressed
   const [notice, setNotice] = useState<Notice>(null);
   const [progress, setProgress] = useState(0);
+  const [sendInfo, setSendInfo] = useState({ i: 0, n: 0 });
+  const sendingRef = useRef(false); // blocks double-taps on Send
   const [batchId, setBatchId] = useState<string>("");
   const [thanksName, setThanksName] = useState("");
 
@@ -68,7 +72,7 @@ export function Uploader() {
     const saved = sessionStorage.getItem(PIN_KEY);
     const candidate = fromUrl ?? saved;
     if (fromUrl) window.history.replaceState(null, "", window.location.pathname); // keep the code out of the address bar
-    if (candidate && /^\d{4}$/.test(candidate)) {
+    if (candidate && /^\d{4,6}$/.test(candidate)) {
       tryUnlock(candidate).then((ok) => { if (!ok) { sessionStorage.removeItem(PIN_KEY); setScreen("keypad"); } });
     } else setScreen("keypad");
   }, [tryUnlock]);
@@ -126,53 +130,72 @@ export function Uploader() {
   }
 
   /* ---------- Send ---------- */
+  function noticeFor(e: unknown, sent: number): Notice {
+    const code = e instanceof ApiError ? e.code : "network";
+    const base =
+      code === "network" ? MSG.offline :
+      code === "too_many" || code === "slow_down" ? MSG.tooMany :
+      code === "too_big" ? MSG.tooBig :
+      code === "not_a_photo" ? MSG.notPhoto : MSG.busy;
+    return sent > 0
+      ? { ne: `${sent} वटा पठाइयो। ${base.ne}`, en: `${sent} sent. ${base.en}` }
+      : base;
+  }
+
   async function send() {
-    if (!pin || photos.length === 0 || busyPrep > 0) return;
-    setNotice(null); setProgress(0); setScreen("sending");
+    if (sendingRef.current) return; // ignore double taps
+    const todo = photos.filter((p) => !p.uploaded && p.file);
+    if (!pin || todo.length === 0 || busyPrep > 0) return;
+    sendingRef.current = true;
+    setNotice(null); setProgress(0); setSendInfo({ i: 1, n: todo.length }); setScreen("sending");
     window.scrollTo({ top: 0, behavior: "smooth" });
+    let sent = 0;
 
-    if (PORTFOLIO_MODE) { // simulate ~2 seconds, touch nothing
-      const start = Date.now();
-      await new Promise<void>((resolve) => {
-        const t = setInterval(() => {
-          const f = Math.min(1, (Date.now() - start) / 2000);
-          setProgress(f);
-          if (f >= 1) { clearInterval(t); resolve(); }
-        }, 80);
-      });
-      return finishUp();
-    }
-
-    const total = photos.length;
     try {
-      for (let i = 0; i < total; i++) {
-        const p = photos[i];
-        if (p.uploaded || !p.file) continue;
+      if (PORTFOLIO_MODE) { // simulate ~2 seconds, touch nothing
+        const start = Date.now();
+        await new Promise<void>((resolve) => {
+          const t = setInterval(() => {
+            const f = Math.min(1, (Date.now() - start) / 2000);
+            setProgress(f);
+            setSendInfo({ i: Math.min(todo.length, Math.floor(f * todo.length) + 1), n: todo.length });
+            if (f >= 1) { clearInterval(t); resolve(); }
+          }, 80);
+        });
+        return finishUp();
+      }
+
+      for (let k = 0; k < todo.length; k++) {
+        const p = todo[k];
+        setSendInfo({ i: k + 1, n: todo.length });
         let attempt = 0;
         for (;;) {
           try {
             const form = new FormData();
             form.set("pin", pin); form.set("batchId", batchId); form.set("name", name.trim());
-            form.set("index", String(i)); form.set("file", p.file);
-            await uploadOne(form, (f) => setProgress((i + f) / total));
+            form.set("index", String(photos.indexOf(p))); form.set("file", p.file as File);
+            await uploadOne(form, (f) => setProgress((k + f) / todo.length));
             break;
           } catch (e) {
             const code = e instanceof ApiError ? e.code : "network";
             if (code === "wrong_pin") { sessionStorage.removeItem(PIN_KEY); setPin(null); setScreen("keypad"); return; }
-            if (code === "too_many") throw e;
             if (code === "full") break; // server already has 5 — nothing more to add
-            if (++attempt >= 3) throw e;
+            if (code === "not_a_photo" || code === "too_big") { removePhoto(p.id); throw e; } // this photo can never succeed
+            if (code === "too_many" || ++attempt >= 3) throw e;
             await new Promise((r) => setTimeout(r, 800 * attempt)); // gentle retry on bad mobile data
           }
         }
+        sent++;
         setPhotos((cur) => cur.map((x) => (x.id === p.id ? { ...x, uploaded: true } : x)));
-        setProgress((i + 1) / total);
+        setProgress((k + 1) / todo.length);
       }
       await postJson("/api/finish", { pin, batchId, name: name.trim() }); // sends the email
       finishUp();
     } catch (e) {
-      setScreen("form");
-      setNotice(e instanceof ApiError && e.code === "too_many" ? MSG.tooMany : MSG.slow);
+      setScreen("form"); // photos stay; only the unsent ones are retried next time
+      setNotice(noticeFor(e, sent));
+    } finally {
+      sendingRef.current = false;
     }
   }
 
@@ -193,7 +216,9 @@ export function Uploader() {
   /* ---------- Render ---------- */
   const full = photos.length >= LIMITS.maxPhotos;
   const left = LIMITS.maxPhotos - photos.length;
-  const canSend = photos.length > 0 && busyPrep === 0;
+  const remaining = photos.filter((p) => !p.uploaded).length;
+  const anySent = photos.some((p) => p.uploaded);
+  const canSend = remaining > 0 && busyPrep === 0;
   const stamp = new Date().toLocaleString("en-GB", { timeZone: "Asia/Kathmandu", hour12: false }).replace(/[/:,]/g, "-").replace(" ", "");
 
   return (
@@ -227,13 +252,13 @@ export function Uploader() {
             <div className="space-y-3">
               <button type="button" disabled={full || busyPrep > 0}
                 onClick={() => cameraRef.current?.click()}
-                className={`${btn} bg-gold text-ink shadow-[0_4px_0_var(--color-gold-dark)] disabled:bg-[#E4DCCB] disabled:text-[#555] disabled:shadow-none`}>
+                className={`${btn} bg-gold text-ink shadow-[0_4px_0_var(--color-gold-dark)] disabled:bg-[#E4DCCB] disabled:text-[#3B3B3B] disabled:shadow-none`}>
                 <span className="text-3xl leading-none" aria-hidden="true">📸</span>
                 <Bi ne="अहिले फोटो खिच्नुहोस्" en="Take a Photo Now" />
               </button>
               <button type="button" disabled={full || busyPrep > 0}
                 onClick={() => galleryRef.current?.click()}
-                className={`${btn} border-[3px] border-dashed border-gold-dark bg-white text-ink disabled:border-[#CFC6B2] disabled:bg-[#EFE9DB] disabled:text-[#555]`}>
+                className={`${btn} border-[3px] border-dashed border-gold-dark bg-white text-ink disabled:border-[#CFC6B2] disabled:bg-[#EFE9DB] disabled:text-[#3B3B3B]`}>
                 <span className="text-3xl leading-none" aria-hidden="true">🖼️</span>
                 <Bi
                   ne={photos.length ? `ग्यालरीबाट थप्नुहोस् (${left} बाँकी)` : "ग्यालरीबाट ५ वटा सम्म छान्नुहोस्"}
@@ -259,12 +284,18 @@ export function Uploader() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt={`Photo ${i + 1}`} className="block aspect-[4/3] w-full object-cover" />
                   <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink/80 px-3 text-sm text-white">{i + 1} / {photos.length}</span>
-                  <button type="button" onClick={() => removePhoto(p.id)}
-                    aria-label={`हटाउनुहोस् / Remove photo ${i + 1}`}
-                    className="absolute right-2.5 top-2.5 flex h-12 min-w-12 items-center gap-1.5 rounded-full border-2 border-white bg-danger px-3 font-bold text-white shadow-lg">
-                    <span className="text-2xl leading-none" aria-hidden="true">✕</span>
-                    <span>हटाउनुहोस्</span>
-                  </button>
+                  {p.uploaded ? (
+                    <span className="absolute right-2.5 top-2.5 flex h-12 items-center gap-1.5 rounded-full border-2 border-white bg-[#2E7D32] px-3 font-bold text-white shadow-lg">
+                      <span aria-hidden="true">✓</span><span>पठाइयो / Sent</span>
+                    </span>
+                  ) : (
+                    <button type="button" onClick={() => removePhoto(p.id)}
+                      aria-label={`हटाउनुहोस् / Remove photo ${i + 1}`}
+                      className="absolute right-2.5 top-2.5 flex h-12 min-w-12 items-center gap-1.5 rounded-full border-2 border-white bg-danger px-3 font-bold text-white shadow-lg">
+                      <span className="text-2xl leading-none" aria-hidden="true">✕</span>
+                      <span>हटाउनुहोस्</span>
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -274,8 +305,10 @@ export function Uploader() {
           <section>
             <StepHead n={3} ne="पठाउनुहोस्" en="Send" />
             <button type="button" onClick={send} disabled={!canSend}
-              className={`${btn} bg-crimson text-white shadow-[0_4px_0_var(--color-crimson-dark)] disabled:bg-[#E4DCCB] disabled:text-[#555] disabled:shadow-none`}>
-              <Bi ne="उपहार पठाउनुहोस्" en="Send Photos" />
+              className={`${btn} bg-crimson text-white shadow-[0_4px_0_var(--color-crimson-dark)] disabled:bg-[#E4DCCB] disabled:text-[#3B3B3B] disabled:shadow-none`}>
+              {anySent
+                ? <Bi ne="बाँकी फोटो पठाउनुहोस्" en="Send the remaining photos" />
+                : <Bi ne="उपहार पठाउनुहोस्" en="Send Photos" />}
             </button>
             {photos.length === 0 && (
               <p className="mt-2 text-center text-sm text-[#444]">पहिले फोटो छान्नुहोस्। Choose a photo first.</p>
@@ -287,7 +320,7 @@ export function Uploader() {
       {screen === "sending" && (
         <section className="py-8 text-center" role="status" aria-live="polite">
           <div className="text-5xl" aria-hidden="true">🎁</div>
-          <Bi ne="पठाउँदै छ…" en="Sending your gift…" className="mt-2 text-xl" />
+          <Bi ne={`फोटो ${sendInfo.i} / ${sendInfo.n} पठाउँदै छ…`} en={`Sending photo ${sendInfo.i} of ${sendInfo.n}…`} className="mt-2 text-xl" />
           <div className="my-4 h-5 overflow-hidden rounded-full border-2 border-gold bg-[#EFE6D3]"
                role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
             <div className="h-full bg-gold transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />

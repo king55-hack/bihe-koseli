@@ -21,7 +21,8 @@ function Section({ ne, en, children }: { ne: string; en: string; children: React
 }
 
 export default function Privacy() {
-  const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  // Read at build time on the server. Falls back to the notification address (the couple's dedicated wedding Gmail).
+  const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL || process.env.NOTIFY_EMAIL;
   return (
     <div className="mx-auto min-h-dvh max-w-[640px] bg-cream pb-12">
       <div className="garland" aria-hidden="true" />
@@ -55,7 +56,10 @@ export default function Privacy() {
 
         <Section ne="Google सेवाहरू" en="Google services">
           <p lang="en">
-            The site connects <b>only to the couple&apos;s own wedding Google account</b> (never to a guest&apos;s account) to (1) store the uploaded photos in Google Drive and (2) send the notification email through Gmail. It does not read any inbox, contacts or other Drive files that it did not create for this purpose.
+            The site connects <b>only to the couple&apos;s own dedicated wedding Google account</b> (never to a guest&apos;s account) to (1) store the uploaded photos in one Google Drive folder and (2) send the notification email through Gmail.
+          </p>
+          <p lang="en">
+            To work with that pre-made folder, Google requires the site to hold the &quot;Drive&quot; permission for the wedding account. The site only writes new photo files inside that one folder and only reads that folder to organise guest sub-folders. It never reads, changes or deletes anything else, and never reads any inbox or contacts. The wedding account is used for nothing else.
           </p>
           <p lang="en">
             {APP.nameEn}&apos;s use and transfer of information received from Google APIs adheres to the{" "}
@@ -68,13 +72,13 @@ export default function Privacy() {
           <p lang="ne">तपाईंले पठाएको फोटो हटाउन चाहनुभयो भने दुलहा-दुलहीलाई भन्नुहोस्, उहाँहरूले हटाइदिनुहुन्छ।</p>
         </Section>
 
-        <Section ne="सम्पर्क" en="Contact">
+        <Section ne="सम्पर्क / हटाउने अनुरोध" en="Contact & removal requests">
           <p lang="en">
             {contact ? <>Email: <a className="text-crimson underline" href={`mailto:${contact}`}>{contact}</a></> : <>Please ask {APP.groomEn} or {APP.brideEn} directly.</>}
           </p>
         </Section>
 
-        <p className="mt-10"><a href="/" className="text-crimson underline">← फर्कनुहोस् / Back to {APP.nameEn}</a></p>
+        <p className="mt-10"><a href="/" className="inline-flex min-h-12 items-center text-crimson underline">← फर्कनुहोस् / Back to {APP.nameEn}</a></p>
       </main>
       <Footer />
     </div>

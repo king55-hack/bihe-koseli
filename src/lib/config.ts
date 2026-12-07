@@ -25,3 +25,7 @@ export const OWNER = {
   portfolioUrl: "https://rajanrimal.com.np",
   portfolioLabel: "rajanrimal.com.np",
 } as const;
+
+/** 4 (default) … 6 digits. Set NEXT_PUBLIC_PIN_LENGTH=6 and use a 6-digit WEDDING_PIN for stronger protection. */
+const rawLen = Number(process.env.NEXT_PUBLIC_PIN_LENGTH ?? 4);
+export const PIN_LENGTH = Number.isInteger(rawLen) && rawLen >= 4 && rawLen <= 6 ? rawLen : 4;
