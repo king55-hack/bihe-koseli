@@ -1,0 +1,21 @@
+/** Single place for names & limits. Safe to import from client AND server. */
+export const APP = {
+  nameEn: "BiheKoseli",
+  nameNe: "बिहे कोसेली",
+  groomEn: "Rajan",
+  groomNe: "राजन",
+  brideEn: "Puja",
+  brideNe: "पूजा",
+} as const;
+
+export const LIMITS = {
+  maxPhotos: 5,
+  /** Browser compresses to < 1 MB; server accepts a little headroom. */
+  clientMaxBytes: 1_000_000,
+  serverMaxBytes: 1_500_000,
+  maxEdgePx: 1600,
+  maxNameLength: 40,
+} as const;
+
+/** Inlined at build time by Next.js — available in browser and server. */
+export const PORTFOLIO_MODE = process.env.NEXT_PUBLIC_PORTFOLIO_MODE === "true";
